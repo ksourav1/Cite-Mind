@@ -201,7 +201,45 @@ const loginUser = asyncHandler(async (req, res)=>{
 
     })
 
+    const changeCurrentPassword = asyncHandler(async (req,res) =>{
+        const {oldPassword, newPassword} = req.body
+
+        if(!oldPassword || !newPassword){
+            throw new ApiError(400, "oldPassword and newPassword are required")
+        }
+
+        const user = await User.findById(req.user._id)
+
+        const ispasswordValid = await user.isPasswordCorrect(oldPassword)
+
+        if(!ispasswordValid){
+            throw new ApiError(401, "Old Password is not valid")
+        }
+
+        user.password = newPassword
+        await user.save({validateBeforeSave: false})
+
+        return res
+        .status(200)
+        .json(
+            new ApiResponse(200,
+                {},
+                "Password changed successfully"
+            )
+        )
+    })
+
+    const getCurrentUser = asyncHandler(async (req, res) =>{
+        return res
+        .status(200)
+        .json(
+            new ApiResponse(200, req.user, "User details fetched")
+        )
+    })
+
 export {registerUser,
     loginUser, logoutUser,
-    refreshAccessToken
+    refreshAccessToken,
+    changeCurrentPassword,
+    getCurrentUser
 }
